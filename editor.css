@@ -1,0 +1,109 @@
+.editor_font {
+    font-family: Consolas;
+    font-size: 22px;
+}
+
+.editor_block {
+    position: absolute;
+}
+
+.space {
+    display: inline;
+}
+
+#debug {
+    position: absolute;
+    bottom: 50px;
+    height: 50px;
+    width: 100%;
+    background: #999999;
+    ddisplay: none;
+}
+
+.string {
+    color: #A52A2A
+}
+
+.comment {
+    color: #FFA500
+}
+
+.functions {
+    color: #800080
+}
+
+.reservedwords {
+    color: #008000
+}
+
+.variants {
+    color: #0000FF
+}
+
+.operators {
+    color: #FFA500
+}
+
+.specialwords {
+    color: yellow;
+}
+
+.uselesswords {
+    color: red;
+}
+
+.number {
+    color: #B5CEA8
+}
+
+body {
+    overflow: hidden;
+    background: #F5F5F5 color:black;
+}
+
+#editor_main {
+    height: 100%;
+    width: 100%;
+}
+
+#editor_code {
+    height: 100%;
+    overflow-y: scroll;
+}
+
+#editor_list {
+    left: 0px;
+    width: 50px;
+    height: 100%;
+    background: #D3D3D3 color:#FFFFFF
+}
+
+#editor_place {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    left: 50px;
+}
+
+#editor_text {
+    height: 100%;
+    width: 100%;
+}
+
+.editor_line {
+    color: black;
+}
+
+#editor_activeline {
+    position: relative;
+}
+
+#editor_inputcursor {
+    width: 1px;
+    background: black;
+}
+
+#editor_active {
+    color: #ADD8E6 height:25px;
+    width: 100%;
+}

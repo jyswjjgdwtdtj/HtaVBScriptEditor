@@ -1,0 +1,246 @@
+<!--without jquery-->
+<html>
+  <head>
+    <title></title>
+    <link rel="stylesheet" type="text/css" href="editor.css" >
+  </head>
+  <body>
+    <div class="editor_font" id="editor_main">
+      <div class="editor_font" id="editor_code">
+        <center class="editor_font editor_block" id="editor_list"style=""></center>
+        <div class="editor_font" id="editor_place">
+          <div class="editor_font editor_block" id="editor_text"></div>
+          <div class="editor_font" id="editor_activeline">
+            <span class="editor_font editor_block" id="editor_inputcursor"></span>
+            <div class="editor_font" id="editor_active"><div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id=debug></div>
+    <script language=javascript src="fn.js"></script>
+    <script language=vbscript src="format.vbs"></script>
+    <script language="javascript">
+//new ActiveXObject("vbscript.regexp")
+    //def functions
+    //def variates
+    var main = byid("editor_main"),
+        code = byid("editor_code"),
+        list = byid("editor_list"),
+        place = byid("editor_place"),
+        text = byid("editor_text"),
+        activeline = byid("editor_activeline"),
+        active = byid("editor_active"),
+        cursor = byid("editor_inputcursor"),
+        fninfo = byid("fninfo"),
+        debug = byid("debug"),
+        body = document.body;
+    var left_c = 0,
+        top_l = 0,
+        len_c = 0,
+        tlen_l = 0;
+    var usingline;
+    //def element events
+    window.onload = function() {
+        var newline = ele("div");
+        newline.className = "editor_font editor_line";
+        text.appendChild(newline);
+        usingline = newline;
+        resetli();
+        main.focus();
+    }         
+    function addendcode(endcode){
+                    enter();
+                    write(endcode);
+                    for(var i=0,l=active.innerText.length;i<=l;i++){
+                        cursorbackward()
+                    }
+                    enter();
+                    write("    ");
+    }
+    main.onkeydown = function() {
+        var keycode = event.keyCode,
+            ctrl = event.ctrlKey,
+            shift = event.shiftKey,
+            alt = event.altKey;
+        switch (keycode) {
+            case 37: //left
+                cursorbackward();
+                break;
+            case 39: //right
+                cursorforward();
+                break;
+            case 38: //up
+                if (top_l) {
+                    usingline.innerHTML = format.word(format.Space(active.innerText));
+                    top_l--;
+                    usingline = usingline.previousSibling;
+                    active.innerHTML = usingline.innerHTML;
+                    resettop();
+                    len_c = usingline.innerText.length;
+                    left_c = left_c > len_c ? len_c : left_c;
+                    resetleft();
+                    usingline.innerText = "";
+                }
+                break;
+            case 40: //down
+                if (tlen_l - top_l) {
+                    usingline.innerHTML = format.word(format.Space(active.innerText));
+                    top_l++;
+                    usingline = usingline.nextSibling;
+                    active.innerHTML = usingline.innerHTML;
+                    resettop();
+                    len_c = usingline.innerText.length;
+                    left_c = left_c > len_c ? len_c : left_c;
+                    resetleft();
+                    usingline.innerText = "";
+                }
+                break;
+            case 13: //enter   
+                t=active.innerText;
+                var re=new ActiveXObject("vbscript.regexp")
+                re.ignorecase=true
+                re.pattern="^[ ]*If[ ]+.*?[ ]+Then[ ]*$"
+                if(re.test(t)){
+                    addendcode("end if")
+                    return;
+                }
+                re.pattern="^[ ]*(for[ ]+.*?[ ]*=[ ]*.*?[ ]+to[ ]+.*?|for[ ]+each[ ]+.*?[ ]+in[ ]+.*?)$"
+                if(re.test(t)){
+                    addendcode("next")
+                    return;
+                }
+                re.pattern="^[ ]*select[ ]+case[ ]+.*?$"
+                if(re.test(t)){
+                    addendcode("end select")
+                    return;
+                }
+                re.pattern="^[ ]*(do|do[ ]+(until|while)[ ]+.*?)[ ]*$"
+                if(re.test(t)){
+                    addendcode("loop")
+                    return;
+                }
+                re.pattern="^[ ]*while[ ]+.*?[ ]*$"
+                if(re.test(t)){
+                    addendcode("wend")
+                    return;
+                }
+                re.pattern="^[ ]*with[ ]+.*?[ ]*$"
+                if(re.test(t)){
+                    addendcode("end with")
+                    return;
+                }
+                re.pattern="^[ ]*((private|public)[ ]+)?function[ ]+\(.*?\)[ ]*$"
+                if(re.test(t)){
+                    addendcode("end function")
+                    return;
+                }
+                re.pattern="^[ ]*((private|public)[ ]+)?sub[ ]+\(.*?\)[ ]*$"
+                if(re.test(t)){
+                    addendcode("end sub")
+                    return;
+                }
+                re.pattern="^[ ]*class[ ]+\(.*?\)[ ]*$"
+                if(re.test(t)){
+                    addendcode("end class")
+                    return;
+                }/**/
+                enter();
+                break;
+            case 8: //backspace
+                back(1)
+                break;
+            case 46: //delete
+                if (left_c < len_c) {
+                    cursorforward();
+                    back(1);
+                } else if (left_c == len_c) {
+                    if (top_l == tlen_l) {
+                        break;
+                    }
+                    var next = usingline.nextSibling;
+                    tlen_l--;
+                    active.innerHTML = format.word(format.space(active.innerText + next.innerText));
+                    text.removeChild(next);
+                    len_c = active.innerText.length;
+                    resetli();
+                    resetleft();
+                }
+                break;
+            case 32: //space
+                write(" ");
+                break;
+            case 9: //tab
+                if(shift){write("  ");return false;}
+                write("    ");
+                return false;
+                break;
+            case 67://KEY-C
+                if(ctrl){
+                    usingline.innerText=active.innerText
+                    window.clipboardData.setData("Text", text.innerText)
+                }
+                break;
+            case 112://F1
+                alert(active.innerHTML);
+                break;
+            case 113://F2
+                alert(byid("editor_text").innerHTML)
+                break;
+            case 114://F3
+                alert(body.innerHTML)
+                break;
+        }
+    }
+    main.onkeypress = function() {
+        var keycode = event.keyCode;
+        if (33 >= keycode || keycode == 127) {
+            return;
+        }
+        t=active.innerText
+        var ctrl = event.ctrlKey;
+        var shift = event.shiftKey;
+        var alt = event.altKey;
+        if(keycode==58){
+            var re=new ActiveXObject("vbscript.regexp")
+            re.pattern="[ ]*If[ ]+.*?[ ]+Then[ ]+.+$"
+            if(!re.test(t)){
+                enter();
+                return;
+            }
+        }
+        write(chr(keycode));
+    }
+    var select=false,
+        mouseon=false,
+        downleft=0,
+        upleft=0
+        downtop=0
+        uptop=0;
+    main.onmousedown=function(){
+        var l = Math.round((window.event.clientX - 10 - 50) / 12);
+        var t = Math.round((window.event.clientY - 30 + code.scrollTop) / 26); //为啥是30我也不知道
+        l=l<0?0:l;
+        t=t<0?0:t;
+        setTimeout(function(){
+            if(!mouseon){return;}
+            usingline.innerHTML = format.word(format.space(active.innerText));
+            lines=text.children;
+            top_l = t > tlen_l ? tlen_l : t;
+            len_c = lines[top_l].innerText.length;
+            left_c = len_c > l ? l : len_c;
+            usingline = lines[top_l];
+            active.innerHTML=format.word(format.space(usingline.innerText));
+            usingline.innerText = "";
+            resettop();
+            resetleft();
+        },0)
+       mouseon=true;
+    }
+    main.onmouseup=function(){
+        mouseon=false
+    }
+    document.onselectstart=function(){return false}
+    </script>
+  </body>
+</html>
